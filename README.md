@@ -23,6 +23,7 @@ Written for a Lenovo Legion 5 15IAX10, whose ELAN06FA touchpad (`PNP0C50`, ACPI 
 
 1. Install VoodooI2C 2.9.1 (with its VoodooGPIO and VoodooI2CServices plugins) and VoodooI2CHID the usual way. If VoodooPS2 is also loaded, load only one copy of VoodooInput.
    Use the 2.9.1 release, not a master or nightly build. Master dropped `VoodooI2CPCILakeController` on 2025-11-25 ([VoodooI2C 054d5d1](https://github.com/VoodooI2C/VoodooI2C/commit/054d5d1297), PR #575) and moved the D0 write into the plain `VoodooI2CPCIController`, so on a master build the `IOClass` below finds no class and the kext never binds. The owner of an ASUS FX608LP reports that naming `VoodooI2CPCIController` there works; we have only tested the 2.9.1 release.
+   Since 2026-12-15 VoodooI2C's master matches `7F4C` to `7F4F` itself ([f8371ef3](https://github.com/VoodooI2C/VoodooI2C/commit/f8371ef39a), PR #602). With a VoodooI2C built from a later commit you should not need this kext for those four IDs. We have not tested that.
 2. Copy `LegionI2CArrowLake.kext` to `EFI/OC/Kexts/` and add it to `config.plist`, `Kernel > Add`, after VoodooI2C and VoodooI2CHID:
 
    ```

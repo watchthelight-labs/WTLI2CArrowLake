@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Release zip: `tools/package.sh <zip>` makes it with `LICENSE` next to the kext folder and fails when either is missing; CI runs it and `tests/package_test.sh` on every push. The 1.2.0 zip and the ones before it have no `LICENSE`. No change to the kext.
 - Docs: VoodooI2C is GPL-3.0 (its `LICENSE.txt`, also at 2.9.1), not GPL-2.0 as the README said.
 - Docs: the README has a table of which controller ID needs this kext with which VoodooI2C. For `7F4C` to `7F4F` a VoodooI2C master build from f8371ef3 matches them itself, so this kext is for the 2.9.1 release only; `7F7A` and `7F7B` are still only matched here, and not on master. HOW-IT-WORKS says what master changed and that VoodooI2C's own fix for the interrupt type (3e30404d) replaces a nub patch we had drafted. No change to the kext.
 - README: lists two open problems, the touchpad that stays dead after Windows until a cold start ([#3](https://github.com/watchthelight-labs/WTLI2CArrowLake/issues/3)) and the polling rate of about 73 Hz ([#2](https://github.com/watchthelight-labs/WTLI2CArrowLake/issues/2)).

@@ -10,12 +10,14 @@ Written for a Lenovo Legion 5 15IAX10, whose ELAN06FA touchpad (`PNP0C50`, ACPI 
 
 | What | Tested on | Result |
 |---|---|---|
-| Touchpad ELAN06FA on `8086:7F4D` | Legion 5 15IAX10, VoodooI2C 2.9.1 + VoodooI2CHID, macOS 15.8.1, 26.7.1 (25G241) and 26.7.2 (25G332), OpenCore 1.0.8 | pointer, tap, two-finger scroll working daily since 2026-10-16; interrupt polled (`-vi2c-force-polling`), see below |
+| Touchpad ELAN06FA on `8086:7F4D` | Legion 5 15IAX10, VoodooI2C 2.9.1 + VoodooI2CHID, macOS 15.8.1, 26.7.1 (25G241) and 26.7.2 (25G332), OpenCore 1.0.8 | pointer, tap, two-finger scroll working since 2026-10-16, except after Windows (cold start needed); interrupt polled (`-vi2c-force-polling`), see below |
 | Touchpad on `8086:7F7A` (1.2.0) | Chiledog's Arrow Lake laptop, VoodooI2C 2.9.1 + VoodooI2CHID ([#4](https://github.com/watchthelight-labs/WTLI2CArrowLake/issues/4)) | VoodooI2CHID attaches and the touchpad works (2026-10-28); with a VoodooI2C master build it does not, master has no `VoodooI2CPCILakeController` |
 
 ## What it can't do
 
-- It needs `-vi2c-force-polling`: VoodooGPIO has no community data for the Arrow Lake GPIO controllers (`INTC1082` / `INTC1084`), so the touchpad interrupt cannot be routed and VoodooI2C polls instead. That costs a little CPU and latency; it does not affect how the pad feels here.
+- It needs `-vi2c-force-polling`: VoodooGPIO has no community data for the Arrow Lake GPIO controllers (`INTC1082` / `INTC1084`), so the touchpad interrupt cannot be routed and VoodooI2C polls instead. That costs a little CPU and latency, and lowers the report rate (see below).
+- It does not fix a touchpad that stays dead after Windows ([#3](https://github.com/watchthelight-labs/WTLI2CArrowLake/issues/3), open). After a Windows session, or a forced power-off, the ELAN06FA can give no input for the whole macOS boot, through any number of restarts. The stack loads, but VoodooI2C never logs `Putting device into Precision Touchpad Mode`. A cold start brings it back: shut down, wait about 10 seconds, power on. Until that is fixed, shut down instead of restarting after you used Windows.
+- In polling mode the touchpad reports about 73 times a second while a finger moves ([#2](https://github.com/watchthelight-labs/WTLI2CArrowLake/issues/2), open). Interrupt-driven precision touchpads usually report at 125 Hz or more, so motion can be less smooth than it should be.
 - It only matches the controller. Your touchpad still needs the right VoodooI2C satellite (VoodooI2CHID for `PNP0C50` HID-over-I2C devices) and an ACPI `_STA` that says the device is present under Darwin.
 - Tested on two laptops: the Legion 5 15IAX10 (`7F4D`) and one user's Arrow Lake laptop (`7F7A`). The other matched IDs (`7F4C`, `7F4E`, `7F4F`, `7F7B`) have not been tested with this kext.
 

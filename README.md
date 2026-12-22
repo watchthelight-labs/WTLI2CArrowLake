@@ -23,9 +23,14 @@ Written for a Lenovo Legion 5 15IAX10, whose ELAN06FA touchpad (`PNP0C50`, ACPI 
 
 ## Installation
 
-1. Install VoodooI2C 2.9.1 (with its VoodooGPIO and VoodooI2CServices plugins) and VoodooI2CHID the usual way. If VoodooPS2 is also loaded, load only one copy of VoodooInput.
-   Use the 2.9.1 release, not a master or nightly build. Master dropped `VoodooI2CPCILakeController` on 2025-11-25 ([VoodooI2C 054d5d1](https://github.com/VoodooI2C/VoodooI2C/commit/054d5d1297), PR #575) and moved the D0 write into the plain `VoodooI2CPCIController`, so on a master build the `IOClass` below finds no class and the kext never binds. The owner of an ASUS FX608LP reports that naming `VoodooI2CPCIController` there works; we have only tested the 2.9.1 release.
-   Since 2026-12-15 VoodooI2C's master matches `7F4C` to `7F4F` itself ([f8371ef3](https://github.com/VoodooI2C/VoodooI2C/commit/f8371ef39a), PR #602). With a VoodooI2C built from a later commit you should not need this kext for those four IDs. We have not tested that.
+1. Install VoodooI2C (with its VoodooGPIO and VoodooI2CServices plugins) and VoodooI2CHID the usual way. If VoodooPS2 is also loaded, load only one copy of VoodooInput. Then pick by your controller's device ID (on the Legion the controller is named `I2C1`: `ioreg -r -n I2C1 -l | grep device-id`; on other laptops the name differs, so list all of them with `ioreg -r -c IOPCIDevice -l -w0 | grep -E '"name"|"device-id"'`, or read your touchpad's bus in Windows. The value is little-endian bytes: `<4d7f0000>` is `7F4D`, `<7a7f0000>` is `7F7A`. We did not run the second command) and VoodooI2C version:
+
+   | Your controller | VoodooI2C 2.9.1 release (the newest release) | VoodooI2C master from f8371ef3 (2026-12-15), no release yet |
+   |---|---|---|
+   | `7F4C` to `7F4F` | Install this kext. Tested on `7F4D`. | Do not install this kext. Master matches these IDs itself ([PR #602](https://github.com/VoodooI2C/VoodooI2C/pull/602), tested on `7F4C`, `7F4D` and `7F4E` of another 275HX laptop). We have not run it on our own `7F4D`. |
+   | `7F7A`, `7F7B` | Install this kext. Tested on `7F7A` ([#4](https://github.com/watchthelight-labs/WTLI2CArrowLake/issues/4)). | Nothing matches these IDs. This kext does not help either: its `IOClass` is gone on master (see below). Use the 2.9.1 release with this kext. |
+
+   Master between 054d5d1 (2025-11-25) and f8371ef3 matches none of these IDs. Master dropped `VoodooI2CPCILakeController` in 054d5d1 ([PR #575](https://github.com/VoodooI2C/VoodooI2C/commit/054d5d1297)) and moved the D0 write into the plain `VoodooI2CPCIController`, so on any master build the `IOClass` below finds no class and this kext never binds. The owner of an ASUS FX608LP reports that naming `VoodooI2CPCIController` there works for his `7F4E`; we have not tested that, and we do not ship a plist for it.
 2. Copy `LegionI2CArrowLake.kext` to `EFI/OC/Kexts/` and add it to `config.plist`, `Kernel > Add`, after VoodooI2C and VoodooI2CHID:
 
    ```

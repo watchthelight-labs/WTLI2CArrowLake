@@ -1,0 +1,12 @@
+name: package
+on:
+  push:
+  pull_request:
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      # the release zip holds the kext and the LICENSE; the script fails if either is missing
+      - run: bash tests/package_test.sh
+      - run: tools/package.sh LegionI2CArrowLake-ci.zip
